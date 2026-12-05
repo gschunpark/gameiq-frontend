@@ -1150,3 +1150,5 @@ body { min-width: 0; }
   .app-content { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .app-modal { max-height: calc(100dvh - 20px); }
 }
+
+.connect-screen { display: grid; place-content: center; justify-items: center; gap: 18px; min-height: 100vh; padding: 24px 16px; text-align: center; }
