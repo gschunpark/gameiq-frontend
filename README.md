@@ -1,4 +1,4 @@
-﻿# GameIQ Football
+# GameIQ Football
 
 Responsive React + Vite football app with a standalone Express backend for AI training generation. The original branding and sign-in implementation are preserved.
 
@@ -29,7 +29,7 @@ On Windows with restricted PowerShell scripts, use `npm.cmd`. To run the data ch
 
 The active app keeps its preview state in React memory only. No credentials are retained, no account record is saved, and no previous session is restored. The earlier authentication and storage adapters are retained as inactive code for future integration. Old localStorage records (`gameiq.local.v1`) and PDF blobs (`gameiq-files`) are not read, changed, or removed by preview entry.
 
-Real shared accounts, recovery emails, cross-device synchronization, shared teams, enforceable privacy/permissions, and notifications need a secure backend. The app remains a responsive web app; native iPhone/Android packaging is not configured.
+Accounts, profiles, lesson progress, and generated levels are stored by the backend (Postgres on Neon) and sync across devices. Password recovery emails, shared teams, enforceable privacy/permissions, and notifications need a secure backend. The app remains a responsive web app; native iPhone/Android packaging is not configured.
 
 ## Code organization
 
@@ -39,10 +39,12 @@ The earlier static lesson implementation is retained in `src/lessons` and `src/t
 
 ## Video-to-level setup
 
-Level generation is served by the separate `gameiq-backend` repository (Express API, Roboflow + OpenAI providers, request/level validation, API keys). This repo contains only the Vite frontend.
+Accounts and level generation are served by the separate `gameiq-backend` repository (Express API, Roboflow + OpenAI providers, request/level validation, API keys). This repo contains only the Vite frontend.
 
-For local development, start the backend (`npm run dev` in `gameiq-backend`, listening on `127.0.0.1:3001`), then run `npm run dev` here. Vite forwards `/api` to `127.0.0.1:3001`. Without the backend the UI still runs, but **Create my level** fails. A production host must route `/api` to the backend on the same origin; a static-only deployment cannot generate levels.
+For local development, start the backend (`npm run dev` in `gameiq-backend`, listening on `127.0.0.1:3001`), then run `npm run dev` here. Vite forwards `/api` to `127.0.0.1:3001`. Without the backend you cannot sign in.
 
-Video uploads are optional. A question-only request sends just `{ question }`. To include video context, upload a clip, scrub to a clear moment, select **Use this frame**, enter the situation and what to fix, then choose **Create my level**. Only the selected JPEG (quality 0.85, longest side at most 1280 px) leaves the browser; the video stays local. The request is `{ image: "<raw base64>", mimeType: "image/jpeg" | "image/png", question: "..." }` and the response is `{ level, predictions }` or `{ error: { code, message } }`. Generated levels use the same animated renderer and answer progression as the demo, stay in React memory, and disappear on navigation/reload. Never put provider API keys in this frontend.
+**Production (Netlify):** set the build environment variable `VITE_API_URL` to the backend URL (e.g. `https://gameiq-backend.onrender.com`) and add the Netlify site URL to the backend's `ALLOWED_ORIGINS`. Do not proxy `/api` through Netlify: its proxy times out after ~26 s, and level generation can take several minutes. See `.env.example`.
+
+Video uploads are optional. A question-only request sends just `{ question }`. To include video context, upload a clip, scrub to a clear moment, select **Use this frame**, enter the situation and what to fix, then choose **Create my level**. Only the selected JPEG (quality 0.85, longest side at most 1280 px) leaves the browser; the video stays local. The request is `{ image: "<raw base64>", mimeType: "image/jpeg" | "image/png", question: "..." }` and the response is `{ level, predictions }` or `{ error: { code, message } }`. Generated levels use the same animated renderer and answer progression as the demo, are saved to the signed-in account, and appear under **My saved levels**. Never put provider API keys in this frontend.
 
 Validate with `npm run build` and `npm test`. This repository has no lint script or lint configuration. `node tests/browser-qa.mjs` runs the browser regressions.

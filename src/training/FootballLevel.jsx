@@ -95,7 +95,7 @@ export default function FootballLevel({ level, onExit }) {
   const activePlays = level?.plays || plays;
   const activeHints = level?.playHints || playHints;
   const total = activePlays.length;
-  const { user, commit, navigate } = useApp();
+  const { user, saveUser, navigate } = useApp();
   const [run, setRun] = useState(initialRun);
   const [watched, setWatched] = useState(false);
   const [explained, setExplained] = useState(false);
@@ -113,16 +113,13 @@ export default function FootballLevel({ level, onExit }) {
     if (!explained) return;
     const nextRun = advancePlay(run, activePlays);
     if (nextRun.finished && !generated) {
-      commit(db => {
-        const current = db.users.find(u => u.id === db.session);
-        const result = finishDummyLevel(current, nextRun);
-        setEarned(result.earned);
-        return { ...db, users: db.users.map(u => u.id === current.id ? result.user : u) };
-      });
+      const result = finishDummyLevel(user, nextRun);
+      setEarned(result.earned);
+      if (result.user !== user) saveUser({ completed: result.user.completed, progress: result.user.progress });
     }
     setRun(nextRun); setWatched(false); setExplained(false); locked.current = false;
   }
-  if (run.finished) return <><PageHeading eyebrow="READ THE FIELD" title="LEVEL COMPLETE!" /><Panel className="demo-complete"><p className="demo-xp">{generated ? 'PRACTICE COMPLETE' : earned ? '+50 XP EARNED' : '50 XP ALREADY EARNED'}</p><p className="muted">{generated ? `You completed ${total} practice scenario${total === 1 ? '' : 's'}.` : earned ? 'Added to your total XP.' : 'Great practice! Replays do not award additional XP.'}</p><dl className="demo-results"><div><dt>Scenarios completed correctly</dt><dd>{total}/{total}</dd></div><div><dt>Total incorrect attempts</dt><dd>{run.incorrect}</dd></div><div><dt>Total attempts</dt><dd>{run.attempts}</dd></div><div><dt>Accuracy</dt><dd>{Math.round(total / run.attempts * 100)}%</dd></div><div><dt>Total XP earned this run</dt><dd>{earned}</dd></div></dl><p className="muted">Replay the level to practice what you learned.</p><div className="row wrap">{generated && <Button secondary onClick={onExit}>Return to Training</Button>}<Button onClick={() => { setRun(initialRun()); setEarned(0); setWatched(false); setExplained(false); locked.current = false; }}>Replay level</Button></div><p className="muted small">Progress and XP last for this preview session and reset after reload or logout.</p></Panel></>;
+  if (run.finished) return <><PageHeading eyebrow="READ THE FIELD" title="LEVEL COMPLETE!" /><Panel className="demo-complete"><p className="demo-xp">{generated ? 'PRACTICE COMPLETE' : earned ? '+50 XP EARNED' : '50 XP ALREADY EARNED'}</p><p className="muted">{generated ? 'You completed all five generated practice scenarios. Generated practice does not award XP.' : earned ? 'Added to your total XP.' : 'Great practice! Replays do not award additional XP.'}</p><dl className="demo-results"><div><dt>Scenarios completed correctly</dt><dd>{total}/{total}</dd></div><div><dt>Total incorrect attempts</dt><dd>{run.incorrect}</dd></div><div><dt>Total attempts</dt><dd>{run.attempts}</dd></div><div><dt>Accuracy</dt><dd>{Math.round(total / run.attempts * 100)}%</dd></div><div><dt>Total XP earned this run</dt><dd>{earned}</dd></div></dl><p className="muted">Replay the level to practice what you learned.</p><div className="row wrap">{generated && <Button secondary onClick={onExit}>Return to Training</Button>}<Button onClick={() => { setRun(initialRun()); setEarned(0); setWatched(false); setExplained(false); locked.current = false; }}>Replay level</Button></div>{!generated && <p className="muted small">Your progress and XP are saved to your account.</p>}</Panel></>;
   return <div className="football-demo"><PageHeading eyebrow={generated ? "AI GENERATED PRACTICE" : "DUMMY LEVEL - 50 XP ON FIRST COMPLETION"} title={activeLevel.title} description={total === 1 ? "One football decision. Learn from the play and get it right." : `${total} football decisions. Learn from each play and get all ${total} right.`} action={<Button secondary onClick={() => onExit ? onExit() : navigate('training')}>Return to Training</Button>} />
     <Panel><div className="row between wrap"><strong aria-live="polite">Scenarios correct: {run.correct}/{total}</strong><span className="muted small">Attempts: {run.attempts} · Incorrect: {run.incorrect}</span></div><Progress value={run.correct / total * 100} label="Scenarios answered correctly" /></Panel>
     <div className="demo-play-grid section-space"><Panel><h2>Play {run.index + 1}: {play.title}</h2><p className="muted small">{play.situation}</p><PlayViewer key={`${run.index}-${run.attempts}-${run.selected}`} play={play} selected={run.selected} reveal={reveal} onWatched={() => run.selected === null ? setWatched(true) : setExplained(true)} /></Panel>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BrandMark, PlayDiagram } from './LegacySignIn';
-import { createPreviewUser } from './preview';
+import { signIn, signUp } from '../api/client';
 import { Button, Field, ImageInput, Icon, Modal } from '../components/UI';
 
 export default function AuthScreen({ initialScreen = 'welcome', onSignIn }) {
@@ -8,14 +8,22 @@ export default function AuthScreen({ initialScreen = 'welcome', onSignIn }) {
   const [show, setShow] = useState(false);
   const [photo, setPhoto] = useState('');
   const [forgot, setForgot] = useState(false);
-  function navigate(page) { setScreen(page); }
-  function submit(event) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  function navigate(page) { setScreen(page); setError(''); }
+  async function submit(event) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form));
-    const user = createPreviewUser({ ...values, photo });
-    form.reset();
-    onSignIn(user, screen === 'signin');
+    if (busy) return;
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    setError('');
+    if (screen === 'signup' && values.password !== values.confirm) return setError('Passwords do not match.');
+    setBusy(true);
+    try {
+      const user = screen === 'signup'
+        ? await signUp({ firstName: values.firstName, lastName: values.lastName, username: values.username.trim(), email: values.email, password: values.password, ...(photo && { photo }) })
+        : await signIn(values.email, values.password);
+      onSignIn(user, screen === 'signin');
+    } catch (err) { setError(err.message); setBusy(false); }
   }
   return <main className="page-shell auth-shell">
     <section className="story-panel auth-showcase">
@@ -63,22 +71,24 @@ export default function AuthScreen({ initialScreen = 'welcome', onSignIn }) {
         <div><Icon name="star" size={30} /><strong>AI-POWERED TRAINING</strong><small>Ask questions and get guidance.</small></div>
       </footer>
     </section>
-    <section className="login-panel"><div className="login-top"><span>YOUR FOOTBALL JOURNEY</span><span className="dev-pill">LOCAL DEVELOPMENT</span></div>
+    <section className="login-panel"><div className="login-top"><span>YOUR FOOTBALL JOURNEY</span></div>
       <div className="login-content auth-content"><div className="auth-brand"><BrandMark /></div>
         {screen === 'welcome' ? <><p className="form-kicker">WELCOME TO GAMEIQ</p><h2>Train Your Mind.<br /><span>Elevate Your Game.</span></h2><p className="form-subtitle">Learn the game. Build your football IQ. Make every rep count.</p><div className="stack"><Button onClick={() => navigate('signup')} icon="arrow">Get Started</Button><Button secondary onClick={() => navigate('signin')}>Sign In</Button></div></> : <>
-          <button className="text-button auth-back" onClick={() => navigate('welcome')}><Icon name="back" size={16} /> Welcome</button><p className="form-kicker">{screen === 'signup' ? 'YOUR NEXT CHAPTER' : 'WELCOME BACK'}</p><h2>{screen === 'signup' ? 'Get in the game.' : 'Let’s get back in the game.'}</h2><p className="form-subtitle">{screen === 'signup' ? 'Try the app without creating an account.' : 'Sign in to preview GameIQ. No account.'}</p>
-          <form className="app-form" onSubmit={submit} key={screen} noValidate autoComplete="off">
-            {screen === 'signup' && <><div className="form-grid"><Field label="First name" name="firstName" autoComplete="off" maxLength={40} /><Field label="Last name" name="lastName" autoComplete="off" maxLength={40} /></div><Field label="Username" name="username" autoComplete="off" maxLength={24} /></>}
-            <Field label="Email" type="email" name="email" autoComplete="off" maxLength={120} />
-            <label className="field">Password<div className="password-field"><input type={show ? 'text' : 'password'} name="password" autoComplete="off" /><button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? 'HIDE' : 'SHOW'}</button></div></label>
-            {screen === 'signup' ? <><Field label="Confirm password" name="confirm" type={show ? 'text' : 'password'} autoComplete="off" /><ImageInput value={photo} onChange={setPhoto} label="Profile picture (optional)" /></> : <button type="button" className="text-button" onClick={() => setForgot(true)}>Forgot password?</button>}
-            <Button type="submit" icon="arrow">{screen === 'signup' ? 'Create Account' : 'Sign In'}</Button>
+          <button className="text-button auth-back" onClick={() => navigate('welcome')}><Icon name="back" size={16} /> Welcome</button><p className="form-kicker">{screen === 'signup' ? 'YOUR NEXT CHAPTER' : 'WELCOME BACK'}</p><h2>{screen === 'signup' ? 'Get in the game.' : 'Let’s get back in the game.'}</h2><p className="form-subtitle">{screen === 'signup' ? 'Create your account to save your progress and levels.' : 'Sign in to pick up where you left off.'}</p>
+          <form className="app-form" onSubmit={submit} key={screen}>
+            {screen === 'signup' && <><div className="form-grid"><Field label="First name" name="firstName" autoComplete="given-name" required maxLength={40} /><Field label="Last name" name="lastName" autoComplete="family-name" required maxLength={40} /></div><Field label="Username" name="username" autoComplete="username" required minLength={3} maxLength={24} pattern="[a-zA-Z0-9_]+" title="3–24 letters, numbers, or underscores" /></>}
+            <Field label="Email" type="email" name="email" autoComplete="email" required maxLength={120} />
+            <label className="field">Password<div className="password-field"><input type={show ? 'text' : 'password'} name="password" required minLength={screen === 'signup' ? 8 : undefined} autoComplete={screen === 'signup' ? 'new-password' : 'current-password'} /><button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? 'HIDE' : 'SHOW'}</button></div></label>
+            {screen === 'signup' ? <><Field label="Confirm password" name="confirm" type={show ? 'text' : 'password'} required autoComplete="new-password" /><ImageInput value={photo} onChange={setPhoto} label="Profile picture (optional)" /></> : <button type="button" className="text-button" onClick={() => setForgot(true)}>Forgot password?</button>}
+            {error && <p className="error" role="alert">{error}</p>}
+            <Button type="submit" icon="arrow" disabled={busy}>{busy ? 'Please wait…' : screen === 'signup' ? 'Create Account' : 'Sign In'}</Button>
+            {busy && <p role="status" className="muted small">The server may take up to a minute to wake up.</p>}
           </form><p className="auth-switch">{screen === 'signup' ? 'Already have an account?' : 'New to GameIQ?'} <button className="text-button" onClick={() => navigate(screen === 'signup' ? 'signin' : 'signup')}>{screen === 'signup' ? 'Sign In' : 'Create Account'}</button></p>
         </>}
-        <p className="development-note"><Icon name="lock" size={15} /> Preview mode: enter anything or leave the fields blank. No account is created, passwords are ignored, and profile and team changes reset after reload or logout. Play versions can be saved separately on this device.</p>
+        <p className="development-note"><Icon name="lock" size={15} /> Your profile, progress, and generated levels are saved to your account. Teams and play versions are still saved on this device only.</p>
       </div><footer className="login-footer"><span>© {new Date().getFullYear()} GAMEIQ</span><span>FOOTBALL TRAINING</span></footer>
     </section>
-    {forgot && <Modal title="Password recovery" onClose={() => setForgot(false)}><p className="muted">You do not need a password in preview mode. Close this message and select Sign In to enter. Real accounts and password recovery will be added later.</p><Button onClick={() => setForgot(false)}>Back to Sign In</Button></Modal>}
+    {forgot && <Modal title="Password recovery" onClose={() => setForgot(false)}><p className="muted">Password reset isn’t available yet. Email <a href="mailto:hello@gameiq.app?subject=GameIQ%20password%20reset">hello@gameiq.app</a> from your account’s email address and we’ll help you get back in.</p><Button onClick={() => setForgot(false)}>Back to Sign In</Button></Modal>}
   </main>;
 }
 
