@@ -2,9 +2,9 @@
 export function createPreviewUser({ firstName, lastName, username, email, photo } = {}) {
   return {
     id: crypto.randomUUID(),
-    firstName: firstName?.trim() || 'Player',
-    lastName: lastName?.trim() || '',
-    username: username?.trim() || 'player',
+    firstName: firstName?.trim() || 'Alex',
+    lastName: lastName?.trim() || 'P.',
+    username: username?.trim() || 'alexp',
     email: email?.trim() || '',
     photo: photo || '',
     bio: '', position: '', jersey: '', role: 'kid',

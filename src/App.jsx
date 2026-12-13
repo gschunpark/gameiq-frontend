@@ -16,7 +16,7 @@ export default function App() {
   const [db, setDb] = useState(emptyDatabase);
   const dbRef = useRef(db);
   const [route, setRoute] = useState(location.hash.slice(1) || 'home');
-  const [authScreen, setAuthScreen] = useState('welcome');
+  const [authScreen, setAuthScreen] = useState('signin');
   const [setup, setSetup] = useState(false);
   const [notifications, setNotifications] = useState(false);
   const user = db?.users.find(u => u.id === db.session);

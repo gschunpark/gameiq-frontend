@@ -18,9 +18,50 @@ export default function AuthScreen({ initialScreen = 'welcome', onSignIn }) {
     onSignIn(user, screen === 'signin');
   }
   return <main className="page-shell auth-shell">
-    <section className="story-panel"><div className="story-glow" /><header className="site-header"><BrandMark /><span className="header-note"><span className="live-dot" /> FOOTBALL. UNDERSTOOD.</span></header>
-      <div className="story-content"><p className="eyebrow"><span /> A SHARPER MIND. A STRONGER GAME.</p><h1>See the play.<br /><span>Make your move.</span></h1><p className="story-copy">Football IQ isn’t just about knowing the playbook. It’s knowing what to do when the play changes.</p><PlayDiagram /></div>
-      <footer className="story-footer"><span>SMARTER REPS. BETTER DECISIONS.</span><span>GAMEIQ FOOTBALL</span></footer>
+    <section className="story-panel auth-showcase">
+      <header className="site-header">
+        <BrandMark />
+        <span className="header-note"><span className="live-dot" /> FOOTBALL TRAINING PLATFORM</span>
+      </header>
+
+      <div className="showcase-heading">
+        <h1>GameIQ <span>Mobile App</span></h1>
+        <p>PREMIUM CONCEPT <i /> THE SPORTS ACADEMY EDITION</p>
+      </div>
+
+      <div className="phone-stage" aria-label="GameIQ app preview">
+        <article className="phone-preview phone-welcome">
+          <div className="phone-status"><span>9:41</span><span>••• 100</span></div>
+          <div className="phone-nav"><BrandMark /><div className="phone-dots"><i /><i /><i /></div></div>
+          <div className="phone-hero-art"><span className="football-silhouette" /></div>
+          <div className="phone-copy"><p>WELCOME TO GAMEIQ</p><h3>Train Your Mind.<br /><em>Elevate Your Game.</em></h3><small>Learn the game. Build your football IQ.<br />Make every rep count.</small></div>
+          <div className="phone-actions"><strong>Get Started <span>→</span></strong><span>Sign In</span></div>
+        </article>
+
+        <article className="phone-preview phone-signin">
+          <div className="phone-status"><span>9:41</span><span>••• 100</span></div>
+          <div className="phone-nav"><span className="phone-back">← &nbsp; Welcome</span></div>
+          <div className="phone-copy phone-form-preview"><p>WELCOME BACK</p><h3>Let’s get back<br /><em>in the game.</em></h3><small>Sign in to pick up where you left off.</small></div>
+          <div className="phone-fields"><label>Email<div><span>▭</span> player@gameiq.app</div></label><label>Password<div><span>▢</span> •••••••• <b>◉</b></div></label></div>
+          <strong className="phone-submit">Sign In <span>→</span></strong>
+        </article>
+
+        <article className="phone-preview phone-home">
+          <div className="phone-status"><span>9:41</span><span>••• 100</span></div>
+          <div className="phone-nav"><BrandMark /><span className="phone-bell">♢</span></div>
+          <div className="phone-copy phone-home-copy"><p>PLAYER</p><h3>Let’s get after it, <em>Player.</em></h3></div>
+          <div className="training-snapshot"><div><span>YOUR TRAINING SNAPSHOT</span><strong>0 <small>Total XP</small></strong></div><p>New training experience starts here.</p></div>
+          <div className="question-card"><p>COMING SOON</p><h4>Your next question.</h4><small>Ask a football question and build a smarter training plan.</small><strong>Ask a Football Question →</strong></div>
+          <div className="phone-tabs"><span className="active">⌂<small>Home</small></span><span>◉<small>Training</small></span><span>♙<small>Profile</small></span></div>
+        </article>
+      </div>
+
+      <footer className="auth-benefits">
+        <div><Icon name="book" size={30} /><strong>BUILD FOOTBALL IQ</strong><small>Learn concepts. Read the game.</small></div>
+        <div><Icon name="football" size={30} /><strong>TRAIN SMARTER</strong><small>Personalized, game-based reps.</small></div>
+        <div><Icon name="chart" size={30} /><strong>TRACK PROGRESS</strong><small>Earn XP and see your growth.</small></div>
+        <div><Icon name="star" size={30} /><strong>AI-POWERED TRAINING</strong><small>Ask questions and get guidance.</small></div>
+      </footer>
     </section>
     <section className="login-panel"><div className="login-top"><span>YOUR FOOTBALL JOURNEY</span><span className="dev-pill">LOCAL DEVELOPMENT</span></div>
       <div className="login-content auth-content"><div className="auth-brand"><BrandMark /></div>
